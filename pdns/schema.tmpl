@@ -1,0 +1,9 @@
+import "github.com/contentways/pdns-go/pdns/schema"
+
+var _ converter = (*schemaConverter)(nil)
+{{range .Interface.Methods}}
+// {{.Name}} converts a wire value to its SDK representation.
+func {{.Name}}({{.Params}}) {{(index .Results 0).Type}} {
+ return (&schemaConverter{}).{{.Call}}
+}
+{{end}}

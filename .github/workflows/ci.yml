@@ -1,0 +1,52 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c # v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: tools/go.sum
+      - name: Check modules and regenerate from source
+        run: |
+          go mod tidy -diff
+          (cd tools && go mod tidy -diff)
+          rm -f pdns/zz_*.go pdns/schema/zz_*.go
+          go generate ./...
+          git status --short
+          test -z "$(git status --porcelain)"
+      - name: Format, vet and lint
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.13.2 run ./...
+      - run: go test -race -cover ./...
+      - run: hack/consumer.sh
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        powerdns: ["4.9.21", "5.0.11"]
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c # v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: hack/integration.sh "${{ matrix.powerdns }}"
