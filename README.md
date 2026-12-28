@@ -149,14 +149,16 @@ hack/integration.sh 4.9.21
 hack/integration.sh 5.0.11
 ```
 
-## Release checklist
+## Releases
 
-1. Confirm that generation, lint, race tests, consumer compilation and
-   both container jobs pass for the release commit.
-2. Review public API changes, supported versions and migration notes.
-3. After approval, create the initial semantic version tag on the tested
-   main commit and publish the release notes.
-4. From a clean module with repository access, install `pdns` at the
-   new tag and verify the examples without a local replace directive.
+Use Conventional Commits. Releaser-pleaser opens a release PR on main
+and updates the changelog and `pdns.Version`. Review the version, migration
+notes and CI results before merging it. The workflow then publishes the
+GitHub release and tag. Verify the tag in a clean consumer module without a
+local replace directive.
+
+A separate job uploads the Go race-test report to Codecov using the
+`CODECOV_TOKEN` Actions secret or GitHub OIDC when unset. Integration
+tests run separately against both supported container images.
 
 Licensed under Apache-2.0.
