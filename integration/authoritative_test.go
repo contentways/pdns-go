@@ -73,6 +73,7 @@ func TestAuthoritative(t *testing.T) {
 		t.Fatal("AAAA lost")
 	}
 	exercise(t, ctx, c, z.ID)
+	exerciseViews(t, c, z.ID)
 	if _, err = c.Zone.Delete(ctx, z.ID); err != nil {
 		t.Fatal("delete zone", err)
 	}

@@ -12,6 +12,7 @@ import (
 
 type ZoneClient struct{ client *Client }
 type Zone struct {
+	RecordCount, LastCheck                                                             *int64
 	ID, Name, Type, URL, Kind, Account, Catalog, SOAEdit, SOAEditAPI, NSEC3Param, Zone string
 	DNSSEC, Presigned, APIRectify, NSEC3Narrow                                         bool
 	Serial, EditedSerial, NotifiedSerial                                               int64
@@ -25,19 +26,21 @@ type ZoneListOpts struct {
 }
 
 type ZoneGetOpts struct {
-	RRSets               *bool
-	RRSetName, RRSetType string
+	RecordCount, IncludeDisabled *bool
+	RRSets                       *bool
+	RRSetName, RRSetType         string
 }
 
 type ZoneCreateOpts struct {
-	ReturnRRSets *bool    `json:"-"`
-	Name         string   `json:"name"`
-	Kind         string   `json:"kind"`
-	Masters      []string `json:"masters,omitempty"`
-	Nameservers  []string `json:"nameservers,omitempty"`
-	Account      string   `json:"account,omitempty"`
-	DNSSEC       *bool    `json:"dnssec,omitempty"`
-	APIRectify   *bool    `json:"api_rectify,omitempty"`
+	RelaxedContentParsing *bool    `json:"-"`
+	ReturnRRSets          *bool    `json:"-"`
+	Name                  string   `json:"name"`
+	Kind                  string   `json:"kind"`
+	Masters               []string `json:"masters,omitempty"`
+	Nameservers           []string `json:"nameservers,omitempty"`
+	Account               string   `json:"account,omitempty"`
+	DNSSEC                *bool    `json:"dnssec,omitempty"`
+	APIRectify            *bool    `json:"api_rectify,omitempty"`
 }
 
 type ZoneUpdateOpts struct {
@@ -141,6 +144,12 @@ func (z *ZoneClient) GetByID(ctx context.Context, id string, o ZoneGetOpts) (*Zo
 			v.Set("rrsets", "false")
 		}
 	}
+	if o.RecordCount != nil {
+		v.Set("record_count", strconv.FormatBool(*o.RecordCount))
+	}
+	if o.IncludeDisabled != nil {
+		v.Set("include_disabled", strconv.FormatBool(*o.IncludeDisabled))
+	}
 	if o.RRSetName != "" {
 		v.Set("rrset_name", o.RRSetName)
 	}
@@ -172,11 +181,14 @@ func (z *ZoneClient) Create(ctx context.Context, o ZoneCreateOpts) (*Zone, *Resp
 			return nil, nil, errors.New("empty master")
 		}
 	}
-	path := z.client.zonesPath()
+	v := url.Values{}
 	if o.ReturnRRSets != nil {
-		path += "?rrsets=" + strconv.FormatBool(*o.ReturnRRSets)
+		v.Set("rrsets", strconv.FormatBool(*o.ReturnRRSets))
 	}
-	return z.load(ctx, "POST", path, o, 201)
+	if o.RelaxedContentParsing != nil {
+		v.Set("relaxed_content_parsing", strconv.FormatBool(*o.RelaxedContentParsing))
+	}
+	return z.load(ctx, "POST", z.client.zonesPath()+query(v), o, 201)
 }
 
 // Update changes zone settings without modifying RRsets.

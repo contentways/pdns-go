@@ -9,7 +9,9 @@ import (
 // IConfigClient ...
 type IConfigClient interface {
 	List(ctx context.Context) ([]ConfigSetting, *Response, error)
-	// Get queries the individual setting endpoint. Some releases only expose List.
+	// Get queries the legacy individual setting endpoint.
+	//
+	// Deprecated: use Lookup. The individual endpoint was removed in schema 0.0.24.
 	Get(ctx context.Context, name string) (*ConfigSetting, *Response, error)
 	// Lookup reads the full settings inventory and finds one entry locally.
 	// An absent setting returns nil with the original HTTP response and no error.

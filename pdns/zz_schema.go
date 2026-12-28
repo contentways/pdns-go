@@ -40,6 +40,11 @@ func MetadataFromSchema(s schema.Metadata) Metadata {
 	return (&schemaConverter{}).MetadataFromSchema(s)
 }
 
+// NetworkFromSchema converts a wire value to its SDK representation.
+func NetworkFromSchema(s schema.Network) Network {
+	return (&schemaConverter{}).NetworkFromSchema(s)
+}
+
 // RRSetFromSchema converts a wire value to its SDK representation.
 func RRSetFromSchema(s schema.RRSet) RRSet {
 	return (&schemaConverter{}).RRSetFromSchema(s)
@@ -63,6 +68,11 @@ func ServerFromSchema(s schema.Server) Server {
 // TSIGKeyFromSchema converts a wire value to its SDK representation.
 func TSIGKeyFromSchema(s schema.TSIGKey) TSIGKey {
 	return (&schemaConverter{}).TSIGKeyFromSchema(s)
+}
+
+// ViewFromSchema converts a wire value to its SDK representation.
+func ViewFromSchema(s schema.View) View {
+	return (&schemaConverter{}).ViewFromSchema(s)
 }
 
 // ZoneFromSchema converts a wire value to its SDK representation.

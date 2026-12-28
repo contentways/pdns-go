@@ -9,6 +9,8 @@ import "github.com/contentways/pdns-go/pdns/schema"
 //goverter:output:package github.com/contentways/pdns-go/pdns
 //goverter:name schemaConverter
 type converter interface {
+	ViewFromSchema(s schema.View) View
+	NetworkFromSchema(s schema.Network) Network
 	MetadataFromSchema(s schema.Metadata) Metadata
 	CryptoKeyFromSchema(s schema.Cryptokey) CryptoKey
 	TSIGKeyFromSchema(s schema.TSIGKey) TSIGKey

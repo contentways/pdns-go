@@ -86,7 +86,7 @@ func TestResourceRequests(t *testing.T) {
 			_, e := c.RRSet.Extend(ctx, "id", "example.", "A", 60, Record{Content: "192.0.2.2"})
 			return e
 		}},
-		{"PATCH /zones/id", `{"rrsets":[{"name":"example.","type":"A","changetype":"PRUNE","records":[{"content":"192.0.2.2","disabled":false}]}]}`, "", 204, func(c *Client) error {
+		{"PATCH /zones/id", `{"rrsets":[{"name":"example.","type":"A","changetype":"PRUNE","ttl":0,"records":[{"content":"192.0.2.2","disabled":false}]}]}`, "", 204, func(c *Client) error {
 			_, e := c.RRSet.Prune(ctx, "id", "example.", "A", Record{Content: "192.0.2.2"})
 			return e
 		}},
