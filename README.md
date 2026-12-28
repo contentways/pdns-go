@@ -12,11 +12,10 @@ Recursor and dnsdist are outside the current scope.
 ## Installation
 
 This repository is private. Configure GitHub access for Go and include
-`github.com/contentways/*` in `GOPRIVATE`. Before the first tag, install
-the default branch from a Go module.
+`github.com/contentways/*` in `GOPRIVATE`. Install the SDK from a Go module.
 
 ```sh
-go get github.com/contentways/pdns-go/pdns@main
+go get github.com/contentways/pdns-go/pdns@v0.1.0
 ```
 
 ## Discover zones
