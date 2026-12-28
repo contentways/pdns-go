@@ -13,8 +13,9 @@ Recursor and dnsdist are outside the current scope.
 
 ## Installation
 
-This repository is private. Configure GitHub access for Go and include
-`github.com/contentways/*` in `GOPRIVATE`. Install the SDK from a Go module.
+Install the public SDK from your Go module directory with Go 1.26.3 or later.
+No GitHub credentials or private module configuration are required.
+PowerDNS API credentials are only needed when connecting to a server.
 
 ```sh
 go get github.com/contentways/pdns-go/pdns@v0.2.0
