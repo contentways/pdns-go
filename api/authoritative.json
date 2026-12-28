@@ -1,0 +1,2341 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "PowerDNS Authoritative SDK contract",
+    "version": "0.0.15"
+  },
+  "basePath": "/api/v1",
+  "paths": {
+    "/error": {
+      "get": {
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          }
+        }
+      }
+    },
+    "/servers": {
+      "get": {
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Server"
+              }
+            },
+            "description": "HTTP 200"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "$ref": "#/definitions/Server"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/cache/flush": {
+      "put": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "$ref": "#/definitions/CacheFlushResult"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/zones": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "dnssec",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Zone"
+              }
+            },
+            "description": "HTTP 200"
+          }
+        }
+      },
+      "post": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "rrsets",
+            "in": "query",
+            "type": "boolean"
+          },
+          {
+            "name": "zone_struct",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Zone"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "201": {
+            "schema": {
+              "$ref": "#/definitions/Zone"
+            },
+            "description": "HTTP 201"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/zones/{zone_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "rrsets",
+            "in": "query",
+            "type": "boolean"
+          },
+          {
+            "name": "rrset_name",
+            "in": "query",
+            "type": "string"
+          },
+          {
+            "name": "rrset_type",
+            "in": "query",
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "$ref": "#/definitions/Zone"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "204": {
+            "description": "HTTP 204"
+          }
+        }
+      },
+      "patch": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "zone_struct",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Zone"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "204": {
+            "description": "HTTP 204"
+          }
+        }
+      },
+      "put": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "zone_struct",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Zone"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "204": {
+            "description": "HTTP 204"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/zones/{zone_id}/notify": {
+      "put": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "description": "HTTP 200"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/zones/{zone_id}/axfr-retrieve": {
+      "put": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "description": "HTTP 200"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/zones/{zone_id}/export": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/zones/{zone_id}/rectify": {
+      "put": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/config": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ConfigSetting"
+              }
+            },
+            "description": "HTTP 200"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/config/{config_setting_name}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "config_setting_name",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "$ref": "#/definitions/ConfigSetting"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/statistics": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "statistic",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "includerings",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "type": "array",
+              "items": [
+                {
+                  "$ref": "#/definitions/StatisticItem"
+                },
+                {
+                  "$ref": "#/definitions/MapStatisticItem"
+                },
+                {
+                  "$ref": "#/definitions/RingStatisticItem"
+                }
+              ]
+            },
+            "description": "HTTP 200"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/search-data": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "max",
+            "in": "query",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "object_type",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "$ref": "#/definitions/SearchResults"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/zones/{zone_id}/metadata": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Metadata"
+              }
+            },
+            "description": "HTTP 200"
+          }
+        }
+      },
+      "post": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "metadata",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Metadata"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "204": {
+            "description": "HTTP 204"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/zones/{zone_id}/metadata/{metadata_kind}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "metadata_kind",
+            "type": "string",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "$ref": "#/definitions/Metadata"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      },
+      "put": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "metadata_kind",
+            "required": true,
+            "type": "string",
+            "in": "path"
+          },
+          {
+            "name": "metadata",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Metadata"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "$ref": "#/definitions/Metadata"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "metadata_kind",
+            "type": "string",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "204": {
+            "description": "HTTP 204"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/zones/{zone_id}/cryptokeys": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Cryptokey"
+              }
+            },
+            "description": "HTTP 200"
+          }
+        }
+      },
+      "post": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "cryptokey",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Cryptokey"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "201": {
+            "schema": {
+              "$ref": "#/definitions/Cryptokey"
+            },
+            "description": "HTTP 201"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/zones/{zone_id}/cryptokeys/{cryptokey_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "cryptokey_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "$ref": "#/definitions/Cryptokey"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      },
+      "put": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "cryptokey_id",
+            "required": true,
+            "in": "path",
+            "type": "string"
+          },
+          {
+            "name": "cryptokey",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Cryptokey"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "204": {
+            "description": "HTTP 204"
+          }
+        }
+      },
+      "delete": {
+        "parameters": [
+          {
+            "name": "server_id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "zone_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "cryptokey_id",
+            "type": "string",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "204": {
+            "description": "HTTP 204"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/tsigkeys": {
+      "parameters": [
+        {
+          "name": "server_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "get": {
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TSIGKey"
+              }
+            },
+            "description": "HTTP 200"
+          }
+        }
+      },
+      "post": {
+        "parameters": [
+          {
+            "name": "tsigkey",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/TSIGKey"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "201": {
+            "schema": {
+              "$ref": "#/definitions/TSIGKey"
+            },
+            "description": "HTTP 201"
+          },
+          "409": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 409"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/tsigkeys/{tsigkey_id}": {
+      "parameters": [
+        {
+          "name": "server_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "tsigkey_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "get": {
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "$ref": "#/definitions/TSIGKey"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      },
+      "put": {
+        "parameters": [
+          {
+            "name": "tsigkey",
+            "schema": {
+              "$ref": "#/definitions/TSIGKey"
+            },
+            "in": "body",
+            "required": true
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "$ref": "#/definitions/TSIGKey"
+            },
+            "description": "HTTP 200"
+          },
+          "409": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 409"
+          }
+        }
+      },
+      "delete": {
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "204": {
+            "description": "HTTP 204"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/autoprimaries": {
+      "parameters": [
+        {
+          "name": "server_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "get": {
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "200": {
+            "schema": {
+              "$ref": "#/definitions/Autoprimary"
+            },
+            "description": "HTTP 200"
+          }
+        }
+      },
+      "post": {
+        "parameters": [
+          {
+            "name": "autoprimary",
+            "required": true,
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/Autoprimary"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "201": {
+            "description": "HTTP 201"
+          }
+        }
+      }
+    },
+    "/servers/{server_id}/autoprimaries/{ip}/{nameserver}": {
+      "parameters": [
+        {
+          "name": "server_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "ip",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "name": "nameserver",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ],
+      "delete": {
+        "responses": {
+          "400": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 400"
+          },
+          "404": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 404"
+          },
+          "422": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 422"
+          },
+          "500": {
+            "schema": {
+              "$ref": "#/definitions/Error"
+            },
+            "description": "HTTP 500"
+          },
+          "204": {
+            "description": "HTTP 204"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Server": {
+      "title": "Server",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "daemon_type": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "config_url": {
+          "type": "string"
+        },
+        "zones_url": {
+          "type": "string"
+        }
+      }
+    },
+    "Servers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Server"
+      }
+    },
+    "Zone": {
+      "title": "Zone",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "Native",
+            "Master",
+            "Slave",
+            "Producer",
+            "Consumer"
+          ]
+        },
+        "rrsets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RRSet"
+          }
+        },
+        "serial": {
+          "type": "integer"
+        },
+        "notified_serial": {
+          "type": "integer"
+        },
+        "edited_serial": {
+          "type": "integer"
+        },
+        "masters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dnssec": {
+          "type": "boolean"
+        },
+        "nsec3param": {
+          "type": "string"
+        },
+        "nsec3narrow": {
+          "type": "boolean"
+        },
+        "presigned": {
+          "type": "boolean"
+        },
+        "soa_edit": {
+          "type": "string"
+        },
+        "soa_edit_api": {
+          "type": "string"
+        },
+        "api_rectify": {
+          "type": "boolean"
+        },
+        "zone": {
+          "type": "string"
+        },
+        "catalog": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        },
+        "nameservers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "master_tsig_key_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "slave_tsig_key_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Zones": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Zone"
+      }
+    },
+    "RRSet": {
+      "title": "RRSet",
+      "required": [
+        "name",
+        "type",
+        "ttl",
+        "changetype",
+        "records"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "ttl": {
+          "type": "integer"
+        },
+        "changetype": {
+          "type": "string"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Record"
+          }
+        },
+        "comments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Comment"
+          }
+        }
+      }
+    },
+    "Record": {
+      "title": "Record",
+      "required": [
+        "content"
+      ],
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "modified_at": {
+          "type": "integer"
+        }
+      }
+    },
+    "Comment": {
+      "title": "Comment",
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        },
+        "modified_at": {
+          "type": "integer"
+        }
+      }
+    },
+    "TSIGKey": {
+      "title": "TSIGKey",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string",
+          "readOnly": true
+        },
+        "algorithm": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "readOnly": true
+        }
+      }
+    },
+    "Autoprimary": {
+      "title": "Autoprimary server",
+      "properties": {
+        "ip": {
+          "type": "string"
+        },
+        "nameserver": {
+          "type": "string"
+        },
+        "account": {
+          "type": "string"
+        }
+      }
+    },
+    "ConfigSetting": {
+      "title": "ConfigSetting",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "SimpleStatisticItem": {
+      "title": "SimpleStatisticItem",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "StatisticItem": {
+      "title": "StatisticItem",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "MapStatisticItem": {
+      "title": "MapStatisticItem",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "value": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SimpleStatisticItem"
+          }
+        }
+      }
+    },
+    "RingStatisticItem": {
+      "title": "RingStatisticItem",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer"
+        },
+        "value": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SimpleStatisticItem"
+          }
+        }
+      }
+    },
+    "SearchResultZone": {
+      "title": "SearchResultZone",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "zone_id": {
+          "type": "string"
+        }
+      }
+    },
+    "SearchResultRecord": {
+      "title": "SearchResultRecord",
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "zone_id": {
+          "type": "string"
+        },
+        "zone": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "ttl": {
+          "type": "integer"
+        }
+      }
+    },
+    "SearchResultComment": {
+      "title": "SearchResultComment",
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "zone_id": {
+          "type": "string"
+        },
+        "zone": {
+          "type": "string"
+        }
+      }
+    },
+    "SearchResult": {
+      "title": "SearchResult",
+      "properties": {
+        "content": {
+          "type": "string"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "object_type": {
+          "type": "string"
+        },
+        "zone_id": {
+          "type": "string"
+        },
+        "zone": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "ttl": {
+          "type": "integer"
+        }
+      }
+    },
+    "SearchResults": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/SearchResult"
+      }
+    },
+    "Metadata": {
+      "title": "Metadata",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "metadata": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "Cryptokey": {
+      "title": "Cryptokey",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "keytype": {
+          "type": "string",
+          "enum": [
+            "ksk",
+            "zsk",
+            "csk"
+          ]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "dnskey": {
+          "type": "string"
+        },
+        "ds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "privatekey": {
+          "type": "string"
+        },
+        "algorithm": {
+          "type": "string"
+        },
+        "bits": {
+          "type": "integer"
+        }
+      }
+    },
+    "Error": {
+      "title": "Error",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "error"
+      ]
+    },
+    "CacheFlushResult": {
+      "title": "CacheFlushResult",
+      "properties": {
+        "count": {
+          "type": "number"
+        },
+        "result": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
