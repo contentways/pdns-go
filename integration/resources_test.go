@@ -4,6 +4,7 @@ package integration
 
 import (
 	"context"
+	"os"
 	"testing"
 
 	"github.com/contentways/pdns-go/pdns"
@@ -41,13 +42,15 @@ func exercise(t *testing.T, ctx context.Context, c *pdns.Client, id string) {
 	check(t, "zones", e)
 	_, e = c.Zone.Update(ctx, id, pdns.ZoneUpdateOpts{Account: new("demo")})
 	check(t, "update", e)
-	_, _, e = c.Autoprimary.List(ctx)
-	check(t, "primaries", e)
-	a := pdns.Autoprimary{IP: "192.0.2.1", Nameserver: "ns.sdk.test.", Account: "test"}
-	_, e = c.Autoprimary.Create(ctx, a)
-	check(t, "primary create", e)
-	_, e = c.Autoprimary.Delete(ctx, a.IP, a.Nameserver)
-	check(t, "primary delete", e)
+	if os.Getenv("PDNS_TEST_BACKEND") == "sqlite" {
+		_, _, e = c.Autoprimary.List(ctx)
+		check(t, "primaries", e)
+		a := pdns.Autoprimary{IP: "192.0.2.1", Nameserver: "ns.sdk.test.", Account: "test"}
+		_, e = c.Autoprimary.Create(ctx, a)
+		check(t, "primary create", e)
+		_, e = c.Autoprimary.Delete(ctx, a.IP, a.Nameserver)
+		check(t, "primary delete", e)
+	}
 	m := pdns.Metadata{Kind: "X-TEST", Metadata: []string{"one"}}
 	_, e = c.Metadata.Create(ctx, id, m)
 	check(t, "metadata create", e)
@@ -65,12 +68,25 @@ func exercise(t *testing.T, ctx context.Context, c *pdns.Client, id string) {
 	if e == nil {
 		_, _, e = c.TSIGKey.List(ctx)
 		check(t, "tsig list", e)
-		_, _, e = c.TSIGKey.GetByID(ctx, k.ID)
-		check(t, "tsig get", e)
-		_, _, e = c.TSIGKey.Update(ctx, k.ID, pdns.TSIGKeyUpdateOpts{Algorithm: new("hmac-sha512")})
-		check(t, "tsig update", e)
-		_, e = c.TSIGKey.Delete(ctx, k.ID)
-		check(t, "tsig delete", e)
+		if os.Getenv("PDNS_TEST_VERSION") == "5.2.0-alpha2" {
+			variant, _, err := c.TSIGKey.GetByAlgorithm(ctx, k.ID, k.Algorithm)
+			if err != nil || variant.ID != k.ID {
+				t.Fatal("get TSIG by algorithm", err)
+			}
+			_, err = c.TSIGKey.DeleteByAlgorithm(ctx, k.ID, k.Algorithm)
+			check(t, "delete TSIG by algorithm", err)
+			_, _, err = c.TSIGKey.GetByAlgorithm(ctx, k.ID, k.Algorithm)
+			if !pdns.IsNotFound(err) {
+				t.Fatal("expected TSIG deletion", err)
+			}
+		} else {
+			_, _, e = c.TSIGKey.GetByID(ctx, k.ID)
+			check(t, "tsig get", e)
+			_, _, e = c.TSIGKey.Update(ctx, k.ID, pdns.TSIGKeyUpdateOpts{Algorithm: new("hmac-sha512")})
+			check(t, "tsig update", e)
+			_, e = c.TSIGKey.Delete(ctx, k.ID)
+			check(t, "tsig delete", e)
+		}
 	}
 	key, _, e := c.CryptoKey.Create(ctx, id, pdns.CryptoKeyCreateOpts{KeyType: "csk", Active: true, Algorithm: "ECDSAP256SHA256"})
 	check(t, "crypto create", e)

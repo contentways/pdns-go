@@ -70,8 +70,18 @@ func (c *schemaConverter) MetadataFromSchema(source schema.Metadata) Metadata {
 	}
 	return pdnsMetadata
 }
+func (c *schemaConverter) NetworkFromSchema(source schema.Network) Network {
+	var pdnsNetwork Network
+	pdnsNetwork.Network = source.Network
+	pdnsNetwork.View = source.View
+	return pdnsNetwork
+}
 func (c *schemaConverter) RRSetFromSchema(source schema.RRSet) RRSet {
 	var pdnsRRSet RRSet
+	if source.WriteUnchanged != nil {
+		xbool := *source.WriteUnchanged
+		pdnsRRSet.WriteUnchanged = &xbool
+	}
 	pdnsRRSet.Name = source.Name
 	pdnsRRSet.Type = source.Type
 	pdnsRRSet.ChangeType = source.ChangeType
@@ -129,8 +139,26 @@ func (c *schemaConverter) TSIGKeyFromSchema(source schema.TSIGKey) TSIGKey {
 	pdnsTSIGKey.Key = source.Key
 	return pdnsTSIGKey
 }
+func (c *schemaConverter) ViewFromSchema(source schema.View) View {
+	var pdnsView View
+	if source.Zones != nil {
+		pdnsView.Zones = make([]string, len(source.Zones))
+		for i := 0; i < len(source.Zones); i++ {
+			pdnsView.Zones[i] = source.Zones[i]
+		}
+	}
+	return pdnsView
+}
 func (c *schemaConverter) ZoneFromSchema(source schema.Zone) Zone {
 	var pdnsZone Zone
+	if source.RecordCount != nil {
+		xint64 := *source.RecordCount
+		pdnsZone.RecordCount = &xint64
+	}
+	if source.LastCheck != nil {
+		xint642 := *source.LastCheck
+		pdnsZone.LastCheck = &xint642
+	}
 	pdnsZone.ID = source.ID
 	pdnsZone.Name = source.Name
 	pdnsZone.Type = source.Type

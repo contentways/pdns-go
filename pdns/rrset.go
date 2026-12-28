@@ -9,6 +9,7 @@ import (
 
 type RRSetClient struct{ client *Client }
 type RRSet struct {
+	WriteUnchanged         *bool
 	Name, Type, ChangeType string
 	TTL                    int64
 	Records                []Record
@@ -63,17 +64,18 @@ func (s RRSet) Equal(other RRSet) bool {
 }
 
 type change struct {
-	Name       string     `json:"name"`
-	Type       string     `json:"type"`
-	ChangeType string     `json:"changetype"`
-	TTL        *int64     `json:"ttl,omitempty"`
-	Records    []Record   `json:"records,omitempty"`
-	Comments   *[]Comment `json:"comments,omitempty"`
+	WriteUnchanged *bool      `json:"write_unchanged,omitempty"`
+	Name           string     `json:"name"`
+	Type           string     `json:"type"`
+	ChangeType     string     `json:"changetype"`
+	TTL            *int64     `json:"ttl,omitempty"`
+	Records        []Record   `json:"records,omitempty"`
+	Comments       *[]Comment `json:"comments,omitempty"`
 }
 
 var recordType = regexp.MustCompile("^[A-Za-z][A-Za-z0-9-]*$")
 
-func (r *RRSetClient) patch(ctx context.Context, id string, ch change) (*Response, error) {
+func (r *RRSetClient) patch(ctx context.Context, id string, ch change, opts RRSetChangeOpts) (*Response, error) {
 	if !validID(id) {
 		return nil, errZoneID
 	}
@@ -81,38 +83,33 @@ func (r *RRSetClient) patch(ctx context.Context, id string, ch change) (*Respons
 		return nil, errors.New("invalid RRset owner or type")
 	}
 	ch.Type = strings.ToUpper(ch.Type)
-	return r.client.do(ctx, "PATCH", r.client.zonePath(id), map[string][]change{"rrsets": {ch}}, nil, 204)
+	if opts.WriteUnchanged != nil && ch.ChangeType != "PRUNE" && ch.ChangeType != "EXTEND" {
+		return nil, errInput
+	}
+	ch.WriteUnchanged = opts.WriteUnchanged
+	body := struct {
+		Sets    []change `json:"rrsets"`
+		Relaxed *bool    `json:"relaxed_content_parsing,omitempty"`
+	}{[]change{ch}, opts.RelaxedContentParsing}
+	return r.client.do(ctx, "PATCH", r.client.zonePath(id), body, nil, 204)
 }
 
 // Replace replaces all records at this owner and type. Nil comments preserve existing comments.
 func (r *RRSetClient) Replace(ctx context.Context, id string, set RRSet) (*Response, error) {
-	if len(set.Records) == 0 || set.TTL < 0 || set.TTL > 2147483647 {
-		return nil, errors.New("expected records and a valid TTL")
-	}
-	ch := change{Name: set.Name, Type: set.Type, ChangeType: "REPLACE", TTL: &set.TTL, Records: set.Records}
-	if set.Comments != nil {
-		ch.Comments = &set.Comments
-	}
-	return r.patch(ctx, id, ch)
+	return r.ReplaceWithOptions(ctx, id, set, RRSetChangeOpts{})
 }
 
 // Delete removes the complete RRset including its comments.
 func (r *RRSetClient) Delete(ctx context.Context, id, name, recordType string) (*Response, error) {
-	return r.patch(ctx, id, change{Name: name, Type: recordType, ChangeType: "DELETE"})
+	return r.patch(ctx, id, change{Name: name, Type: recordType, ChangeType: "DELETE"}, RRSetChangeOpts{})
 }
 
 // Extend adds one record on servers supporting EXTEND.
 func (r *RRSetClient) Extend(ctx context.Context, id, name, typ string, ttl int64, record Record) (*Response, error) {
-	if ttl < 0 || ttl > 2147483647 || record.Content == "" {
-		return nil, errInput
-	}
-	return r.patch(ctx, id, change{Name: name, Type: typ, ChangeType: "EXTEND", TTL: &ttl, Records: []Record{record}})
+	return r.ExtendWithOptions(ctx, id, name, typ, ttl, record, RRSetChangeOpts{})
 }
 
 // Prune removes one record on servers supporting PRUNE.
 func (r *RRSetClient) Prune(ctx context.Context, id, name, typ string, record Record) (*Response, error) {
-	if record.Content == "" {
-		return nil, errInput
-	}
-	return r.patch(ctx, id, change{Name: name, Type: typ, ChangeType: "PRUNE", Records: []Record{record}})
+	return r.PruneWithOptions(ctx, id, name, typ, record, RRSetChangeOpts{})
 }

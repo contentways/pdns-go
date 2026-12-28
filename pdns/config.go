@@ -12,7 +12,9 @@ func (c *ConfigClient) List(ctx context.Context) ([]ConfigSetting, *Response, er
 	return fetchList(ctx, c.client, c.client.serverPath()+"/config", ConfigSettingFromSchema)
 }
 
-// Get queries the individual setting endpoint. Some releases only expose List.
+// Get queries the legacy individual setting endpoint.
+//
+// Deprecated: use Lookup. The individual endpoint was removed in schema 0.0.24.
 func (c *ConfigClient) Get(ctx context.Context, name string) (*ConfigSetting, *Response, error) {
 	if !validID(name) {
 		return nil, nil, errInput

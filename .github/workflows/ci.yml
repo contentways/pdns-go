@@ -72,7 +72,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        powerdns: ["4.9.21", "5.0.11"]
+        powerdns: ["4.9.21", "5.0.11", "5.1.8", "5.2.0-alpha2"]
+        backend: [sqlite]
+        include:
+          - powerdns: "5.1.8"
+            backend: lmdb
+          - powerdns: "5.2.0-alpha2"
+            backend: lmdb
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -81,4 +87,4 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - run: hack/integration.sh "${{ matrix.powerdns }}"
+      - run: hack/integration.sh "${{ matrix.powerdns }}" "${{ matrix.backend }}"

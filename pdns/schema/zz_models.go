@@ -46,13 +46,21 @@ type Metadata struct {
 	Kind     string   `json:"kind"`
 	Metadata []string `json:"metadata"`
 }
+type Network struct {
+	Network string `json:"network"`
+	View    string `json:"view"`
+}
+type Networks struct {
+	Networks []Network `json:"networks"`
+}
 type RRSet struct {
-	ChangeType string    `json:"changetype"`
-	Comments   []Comment `json:"comments"`
-	Name       string    `json:"name"`
-	Records    []Record  `json:"records"`
-	TTL        int64     `json:"ttl"`
-	Type       string    `json:"type"`
+	ChangeType     string    `json:"changetype"`
+	Comments       []Comment `json:"comments"`
+	Name           string    `json:"name"`
+	Records        []Record  `json:"records"`
+	TTL            int64     `json:"ttl"`
+	Type           string    `json:"type"`
+	WriteUnchanged *bool     `json:"write_unchanged"`
 }
 type Record struct {
 	Content    string `json:"content"`
@@ -75,10 +83,24 @@ type SearchResult struct {
 	Zone       string `json:"zone"`
 	ZoneID     string `json:"zone_id"`
 }
+
+func (v SearchResult) Variant() (any, bool) {
+	switch v.ObjectType {
+	case "comment":
+		return SearchResultComment{Content: v.Content, Name: v.Name, ObjectType: v.ObjectType, Type: v.Type, Zone: v.Zone, ZoneID: v.ZoneID}, true
+	case "record":
+		return SearchResultRecord{Content: v.Content, Disabled: v.Disabled, Name: v.Name, ObjectType: v.ObjectType, TTL: v.TTL, Type: v.Type, Zone: v.Zone, ZoneID: v.ZoneID}, true
+	case "zone":
+		return SearchResultZone{Name: v.Name, ObjectType: v.ObjectType, ZoneID: v.ZoneID}, true
+	}
+	return nil, false
+}
+
 type SearchResultComment struct {
 	Content    string `json:"content"`
 	Name       string `json:"name"`
 	ObjectType string `json:"object_type"`
+	Type       string `json:"type"`
 	Zone       string `json:"zone"`
 	ZoneID     string `json:"zone_id"`
 }
@@ -97,6 +119,7 @@ type SearchResultZone struct {
 	ObjectType string `json:"object_type"`
 	ZoneID     string `json:"zone_id"`
 }
+type SearchResults = []SearchResult
 type Server struct {
 	ConfigURL  string `json:"config_url"`
 	DaemonType string `json:"daemon_type"`
@@ -106,6 +129,7 @@ type Server struct {
 	Version    string `json:"version"`
 	ZonesURL   string `json:"zones_url"`
 }
+type Servers = []Server
 type SimpleStatisticItem struct {
 	Name  string `json:"name"`
 	Value string `json:"value"`
@@ -122,6 +146,12 @@ type TSIGKey struct {
 	Name      string `json:"name"`
 	Type      string `json:"type"`
 }
+type View struct {
+	Zones []string `json:"zones"`
+}
+type Views struct {
+	Views []string `json:"views"`
+}
 type Zone struct {
 	Account          string   `json:"account"`
 	APIRectify       bool     `json:"api_rectify"`
@@ -130,6 +160,7 @@ type Zone struct {
 	EditedSerial     int64    `json:"edited_serial"`
 	ID               string   `json:"id"`
 	Kind             string   `json:"kind"`
+	LastCheck        *int64   `json:"last_check"`
 	MasterTSIGKeyIDs []string `json:"master_tsig_key_ids"`
 	Masters          []string `json:"masters"`
 	Name             string   `json:"name"`
@@ -138,6 +169,7 @@ type Zone struct {
 	NSEC3Narrow      bool     `json:"nsec3narrow"`
 	NSEC3Param       string   `json:"nsec3param"`
 	Presigned        bool     `json:"presigned"`
+	RecordCount      *int64   `json:"record_count"`
 	RRSets           []RRSet  `json:"rrsets"`
 	Serial           int64    `json:"serial"`
 	SlaveTSIGKeyIDs  []string `json:"slave_tsig_key_ids"`
@@ -147,3 +179,58 @@ type Zone struct {
 	URL              string   `json:"url"`
 	Zone             string   `json:"zone"`
 }
+type Zone2 struct {
+	Account               string   `json:"account"`
+	APIRectify            bool     `json:"api_rectify"`
+	Catalog               string   `json:"catalog"`
+	DNSSEC                bool     `json:"dnssec"`
+	EditedSerial          int64    `json:"edited_serial"`
+	ID                    string   `json:"id"`
+	Kind                  string   `json:"kind"`
+	LastCheck             *int64   `json:"last_check"`
+	MasterTSIGKeyIDs      []string `json:"master_tsig_key_ids"`
+	Masters               []string `json:"masters"`
+	Name                  string   `json:"name"`
+	Nameservers           []string `json:"nameservers"`
+	NotifiedSerial        int64    `json:"notified_serial"`
+	NSEC3Narrow           bool     `json:"nsec3narrow"`
+	NSEC3Param            string   `json:"nsec3param"`
+	Presigned             bool     `json:"presigned"`
+	RecordCount           *int64   `json:"record_count"`
+	RelaxedContentParsing bool     `json:"relaxed_content_parsing"`
+	RRSets                []RRSet  `json:"rrsets"`
+	Serial                int64    `json:"serial"`
+	SlaveTSIGKeyIDs       []string `json:"slave_tsig_key_ids"`
+	SOAEdit               string   `json:"soa_edit"`
+	SOAEditAPI            string   `json:"soa_edit_api"`
+	Type                  string   `json:"type"`
+	URL                   string   `json:"url"`
+	Zone                  string   `json:"zone"`
+}
+type ZoneWithoutRRSets struct {
+	Account          string   `json:"account"`
+	APIRectify       bool     `json:"api_rectify"`
+	Catalog          string   `json:"catalog"`
+	DNSSEC           bool     `json:"dnssec"`
+	EditedSerial     int64    `json:"edited_serial"`
+	ID               string   `json:"id"`
+	Kind             string   `json:"kind"`
+	LastCheck        *int64   `json:"last_check"`
+	MasterTSIGKeyIDs []string `json:"master_tsig_key_ids"`
+	Masters          []string `json:"masters"`
+	Name             string   `json:"name"`
+	Nameservers      []string `json:"nameservers"`
+	NotifiedSerial   int64    `json:"notified_serial"`
+	NSEC3Narrow      bool     `json:"nsec3narrow"`
+	NSEC3Param       string   `json:"nsec3param"`
+	Presigned        bool     `json:"presigned"`
+	Serial           int64    `json:"serial"`
+	SlaveTSIGKeyIDs  []string `json:"slave_tsig_key_ids"`
+	SOAEdit          string   `json:"soa_edit"`
+	SOAEditAPI       string   `json:"soa_edit_api"`
+	Type             string   `json:"type"`
+	URL              string   `json:"url"`
+	Zone             string   `json:"zone"`
+}
+type Zones = []Zone
+type ZonesWithoutRRSets = []ZoneWithoutRRSets

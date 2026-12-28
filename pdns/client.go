@@ -25,6 +25,8 @@ type Client struct {
 	Metadata    MetadataClient
 	CryptoKey   CryptoKeyClient
 	TSIGKey     TSIGKeyClient
+	View        ViewClient
+	Network     NetworkClient
 	Autoprimary AutoprimaryClient
 	Zone        ZoneClient
 	RRSet       RRSetClient
@@ -105,6 +107,8 @@ func NewClient(opts ...Option) (*Client, error) {
 	c.Metadata.client = c
 	c.CryptoKey.client = c
 	c.TSIGKey.client = c
+	c.View.client = c
+	c.Network.client = c
 	c.Autoprimary.client = c
 	c.Zone.client = c
 	c.RRSet.client = c

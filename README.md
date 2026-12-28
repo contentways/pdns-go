@@ -5,8 +5,10 @@ Go SDK for the PowerDNS Authoritative HTTP API. The public package is
 at runtime. Development requires Go 1.26.3 or later.
 
 The SDK targets the Authoritative `/api/v1` contract from
-Swagger 2.0, schema revision `0.0.15`. That revision identifies the schema.
-Integration tests use PowerDNS Authoritative 4.9.21 and 5.0.11 with SQLite.
+OpenAPI 3.1, schema revision `0.0.24`. Schema and daemon versions differ.
+Integration tests use Authoritative 4.9.21, 5.0.11, 5.1.8 and 5.2.0-alpha2
+with SQLite, plus LMDB with views enabled on the latter two. The alpha
+image advertises schema 0.0.23. Fixtures cover the 0.0.24 contract.
 Recursor and dnsdist are outside the current scope.
 
 ## Installation
@@ -15,7 +17,7 @@ This repository is private. Configure GitHub access for Go and include
 `github.com/contentways/*` in `GOPRIVATE`. Install the SDK from a Go module.
 
 ```sh
-go get github.com/contentways/pdns-go/pdns@v0.1.0
+go get github.com/contentways/pdns-go/pdns@v0.2.0
 ```
 
 ## Discover zones
@@ -52,7 +54,7 @@ zone named `.` can have an ID such as `=2E`.
 
 ## API coverage
 
-All 36 operations in the supplied 22-path snapshot have client entry points.
+All 44 operations in the 27-path snapshot have client entry points.
 
 | Resource | Operations |
 | --- | --- |
@@ -61,6 +63,9 @@ All 36 operations in the supplied 22-path snapshot have client entry points.
 | RRSet | Replace, Delete, Extend and Prune via zone PATCH |
 | Metadata | List, Get, Create, Update, Delete |
 | CryptoKey and TSIGKey | List, GetByID, Create, Update, Delete |
+| TSIGKey | GetByAlgorithm, DeleteByAlgorithm |
+| View | List, Get, AddZone, RemoveZone |
+| Network | List, Get, SetView, ClearView |
 | Autoprimary | List, Create, Delete |
 | Config | List, Get, Lookup |
 | Cache, Statistics and Search | Flush, List, List respectively |
@@ -71,6 +76,49 @@ the tested images. `Config.Lookup` explicitly reads the settings inventory
 instead. It returns a nil setting without error when there is no match.
 Handle configuration and key material as sensitive data. Never log raw
 responses, credentials or key creation options.
+
+## Views and feature detection
+
+```go
+caps, err := client.DetectCapabilities(ctx, zone.ID)
+if err != nil {
+    return err
+}
+if caps.Views && caps.Networks {
+    prefix := netip.MustParsePrefix("192.0.2.0/24")
+    if _, err := client.View.AddZone(ctx, "internal", zone.Name); err != nil {
+        return err
+    }
+    _, err = client.Network.SetView(ctx, prefix, "internal")
+    return err
+}
+```
+
+Pass an empty zone ID to probe only the two collections. A 404 marks
+a collection unavailable. Authorization and transport errors propagate.
+An existing ID also checks for `RecordCount` and `LastCheck` in a zone
+response. A nil capability means untested. The probe never reads TSIG
+secrets, performs writes or infers support solely from a version string.
+SQLite can expose read endpoints while rejecting writes. Use a backend
+configured for views. Membership and prefix updates are separate changes.
+Pass a masked `netip.Prefix` for writes. `ClearView` removes its mapping.
+
+## Migration from v0.1
+
+Existing methods and generated service interfaces remain available.
+Use keyed struct literals for options and resources that gained fields.
+`Config.Get` is deprecated. `schema.SearchResult.Variant()` projects known
+`object_type` values to typed wire results and returns false for unknown tags.
+`GetByAlgorithm` and `DeleteByAlgorithm` require the exact TSIG ID and
+algorithm. Unsupported routes return the server error without a broader
+fallback. The algorithm-specific methods have a separate `ITSIGAlgorithmClient`.
+
+Use pointer fields in `ZoneGetOpts` for `RecordCount` and `IncludeDisabled`.
+`ZoneCreateOpts.RelaxedContentParsing` is a query parameter. For PATCH,
+use `RRSetChangeOpts` with `ReplaceWithOptions`, `ExtendWithOptions` or
+`PruneWithOptions`. Set `WriteUnchanged` only for EXTEND and PRUNE. Omitted
+options leave server defaults intact. PRUNE sends the required TTL field
+with zero and preserves the existing TTL on the tested 5.2 alpha.
 
 ## Writes
 
@@ -96,8 +144,7 @@ including TXT quoting, MX priority and IPv6 spelling.
 Read and replace are separate operations. Concurrent writers can lose
 changes. Serialize writes per zone, owner and type or coordinate ownership
 before replacing a shared set. `Extend` and `Prune` require server support.
-Requests for these two actions, Notify and AXFRRetrieve are tested using
-HTTP fixtures. The container tests do not contact external nameservers.
+The 5.2 alpha exercises both. Notify and AXFRRetrieve use HTTP fixtures. The container tests do not contact external nameservers.
 
 ## Failures and timeouts
 
@@ -122,8 +169,12 @@ before deciding whether to submit another change.
 
 ## Development
 
-- `api/authoritative.json` is a structural snapshot of the exported paths and
-  definitions. Documentation strings, examples and defaults were omitted.
+- `api/authoritative.json` contains the upstream PowerDNS OpenAPI contract
+  in JSON, retaining its MIT license declaration. `api/authoritative-0.0.15.json`
+  preserves the previous Swagger snapshot.
+- The generator resolves local component references, combines `allOf` fields
+  and projects discriminated `oneOf` search results. It retains the legacy
+  record timestamp because 0.0.24 places `modified_at` outside `properties`.
 - `internal/modelgen` generates the JSON structs in `pdns/schema`.
 - `pdns` contains the public models, transport and concrete resource clients.
   Inject `&client.Zone` into a consumer accepting `pdns.IZoneClient` or a
@@ -146,6 +197,10 @@ generates a temporary API key and removes the container on exit.
 hack/consumer.sh
 hack/integration.sh 4.9.21
 hack/integration.sh 5.0.11
+hack/integration.sh 5.1.8
+hack/integration.sh 5.1.8 lmdb
+hack/integration.sh 5.2.0-alpha2
+hack/integration.sh 5.2.0-alpha2 lmdb
 ```
 
 ## Releases
@@ -158,6 +213,6 @@ local replace directive.
 
 A separate job uploads the Go race-test report to Codecov using the
 `CODECOV_TOKEN` Actions secret or GitHub OIDC when unset. Integration
-tests run separately against both supported container images.
+tests run separately against the pinned container matrix.
 
 Licensed under Apache-2.0.
