@@ -18,7 +18,7 @@ No GitHub credentials or private module configuration are required.
 PowerDNS API credentials are only needed when connecting to a server.
 
 ```sh
-go get github.com/contentways/pdns-go/pdns@v0.2.0
+go get github.com/contentways/pdns-go/pdns@v0.2.1
 ```
 
 ## Discover zones
