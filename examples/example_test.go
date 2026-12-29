@@ -1,4 +1,4 @@
-package pdns_test
+package examples_test
 
 import (
 	"context"
@@ -8,8 +8,12 @@ import (
 	"github.com/contentways/pdns-go/pdns"
 )
 
-func ExampleNewClient() {
-	c, err := pdns.NewClient(pdns.WithServerID(os.Getenv("PDNS_SERVER_ID")), pdns.WithBaseURL(os.Getenv("PDNS_URL")), pdns.WithAPIKey(os.Getenv("PDNS_API_KEY")))
+func Example_newClient() {
+	c, err := pdns.NewClient(
+		pdns.WithBaseURL(os.Getenv("PDNS_URL")),
+		pdns.WithAPIKey(os.Getenv("PDNS_API_KEY")),
+		pdns.WithServerID(os.Getenv("PDNS_SERVER_ID")),
+	)
 	if err != nil {
 		panic(err)
 	}
@@ -35,7 +39,7 @@ func (fakeInventory) List(context.Context, pdns.ZoneListOpts) ([]pdns.Zone, *pdn
 	return []pdns.Zone{{ID: "opaque-id", Name: "example."}}, nil, nil
 }
 
-func ExampleZoneClient_List() {
+func Example_zoneList() {
 	printNames := func(client inventory) {
 		zones, _, err := client.List(context.Background(), pdns.ZoneListOpts{})
 		if err != nil {

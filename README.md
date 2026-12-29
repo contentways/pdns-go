@@ -179,7 +179,7 @@ before deciding whether to submit another change.
 - `internal/modelgen` generates the JSON structs in `pdns/schema`.
 - `pdns` contains the public models, transport and concrete resource clients.
   Inject `&client.Zone` into a consumer accepting `pdns.IZoneClient` or a
-  narrower interface. See [examples](pdns/example_test.go).
+  narrower interface. See the [examples](examples/example_test.go).
 - `tools/go.mod` pins ifacemaker, gowrap and goverter separately from
   application dependencies. Edit the source models and conversion contract,
   then regenerate. Commit the generated files with their sources.
